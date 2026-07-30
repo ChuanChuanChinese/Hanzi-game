@@ -21,6 +21,7 @@
   --line:#ddd0ac;
   --shadow: rgba(42,36,30,.18);
   --wrong:#b23b2e;
+  --font-kai:"Kaiti SC","STKaiti","KaiTi","楷体","AR PL KaitiM GB","BiauKai","DFKai-SB","Noto Serif SC",serif;
 }
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
@@ -44,6 +45,7 @@ body::before{
 }
 a{color:inherit;}
 button{font-family:inherit; cursor:pointer;}
+.kai{font-family:var(--font-kai);}
 :focus-visible{outline:3px solid var(--jade); outline-offset:2px;}
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
@@ -63,6 +65,20 @@ header.top .brush-title{
   text-shadow:1px 1px 0 rgba(0,0,0,.05);
 }
 header.top .sub{color:var(--ink-soft); margin:6px 0 0; font-size:.95rem;}
+
+/* collaboration bar */
+.collab-bar{margin-bottom:16px;}
+.collab-row{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+.collab-row label{font-size:.85rem; font-weight:700; color:var(--ink-soft);}
+.collab-row input, .collab-row select{
+  padding:9px 12px; border-radius:8px; border:1.5px solid var(--line); background:var(--paper);
+  font-family:inherit; font-size:.95rem;
+}
+.collab-row input{width:110px; text-transform:uppercase;}
+#collabStatus{margin:10px 0 0;}
+#collabStatus.live{color:var(--jade-dark); font-weight:700;}
+.dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--jade); margin-right:6px; vertical-align:middle;}
+.dot.off{background:var(--line);}
 
 /* nav */
 nav.tabs{
@@ -101,7 +117,7 @@ nav.tabs button:hover{color:var(--seal);}
 .btn.secondary{background:var(--jade); box-shadow:0 3px 0 var(--jade-dark);}
 .btn.ghost{background:transparent; color:var(--ink); border:1.5px solid var(--line); box-shadow:none;}
 .btn.ghost:active{transform:translateY(1px);}
-.btn:disabled{opacity:.4; cursor:not-allowed; box-shadow:none;}
+.btn:disabled{opacity:.5; cursor:not-allowed; box-shadow:none;}
 
 /* tianzige character tile - the signature motif */
 .tianzige{
@@ -118,7 +134,7 @@ nav.tabs button:hover{color:var(--seal);}
 #lookupForm{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
 #lookupForm input{
   flex:1; min-width:180px; padding:11px 14px; border-radius:10px; border:1.5px solid var(--line);
-  font-size:1.1rem; background:var(--paper);
+  font-size:1.1rem; background:var(--paper); font-family:var(--font-kai);
 }
 .lookup-results{display:flex; flex-direction:column; gap:16px; margin-top:18px;}
 .lookup-card{display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start;}
@@ -129,13 +145,14 @@ nav.tabs button:hover{color:var(--seal);}
 .hw-mount::after{content:'';position:absolute;top:50%;left:6%;right:6%;height:0;border-top:1px dashed rgba(196,30,58,.45); z-index:2; pointer-events:none;}
 .lookup-info{flex:1; min-width:200px;}
 .lookup-info .py{font-size:1.3rem; font-weight:700; color:var(--jade-dark);}
-.lookup-info .meaning{color:var(--ink); margin:4px 0;}
+.lookup-info .meaning{color:var(--ink); margin:4px 0; font-family:var(--font-kai);}
 .lookup-info .strokes-badge{
   display:inline-block; background:var(--gold); color:#fff; font-weight:700;
   padding:2px 10px; border-radius:999px; font-size:.85rem; margin-top:4px;
 }
 .lookup-info .actions{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;}
 .lookup-info .actions button{font-size:.85rem; padding:8px 14px;}
+.lib-warning{color:var(--seal); font-size:.85rem; margin-top:6px; display:none;}
 
 /* ============ BANK TAB ============ */
 .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
@@ -147,17 +164,34 @@ nav.tabs button:hover{color:var(--seal);}
 .bank-chip{
   display:inline-flex; align-items:center; gap:6px;
   background:var(--paper); border:1.5px solid var(--jade); border-radius:999px;
-  padding:5px 8px 5px 14px; font-size:1rem;
+  padding:5px 8px 5px 14px; font-size:1.1rem; font-family:var(--font-kai);
 }
 .bank-chip .x{
   background:var(--seal); color:#fff; border-radius:50%; width:18px; height:18px;
   display:flex; align-items:center; justify-content:center; font-size:11px; border:none; line-height:1;
+  font-family:'Noto Sans SC',sans-serif;
 }
-.custom-form{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;}
-.custom-form input{padding:9px 12px; border-radius:8px; border:1.5px solid var(--line); background:var(--paper);}
-.custom-form input[name="char"]{width:70px; text-align:center; font-size:1.2rem;}
-.custom-form input[name="py"]{width:110px;}
-.custom-form input[name="meaning"]{flex:1; min-width:120px;}
+.fav-chip{
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--paper); border:1.5px solid var(--gold); border-radius:999px;
+  padding:5px 6px 5px 14px; font-size:1.1rem;
+}
+.fav-chip .fc-char{font-family:var(--font-kai); font-weight:700;}
+.fav-chip .fc-meta{font-size:.72rem; color:var(--ink-soft); font-family:'Noto Sans SC',sans-serif;}
+.fav-chip button{
+  border:none; border-radius:50%; width:20px; height:20px; font-size:11px; line-height:1;
+  display:flex; align-items:center; justify-content:center; color:#fff;
+  font-family:'Noto Sans SC',sans-serif;
+}
+.fav-chip .add-btn{background:var(--jade);}
+.fav-chip .del-btn{background:var(--seal);}
+
+.custom-form{display:flex; flex-direction:column; gap:8px; margin-top:10px;}
+.custom-form textarea{
+  padding:10px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--paper);
+  font-family:var(--font-kai); font-size:1.05rem; min-height:78px; resize:vertical;
+}
+.custom-form .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
 .bank-count{font-weight:700; color:var(--seal);}
 
 /* ============ GAME PICKER ============ */
@@ -201,30 +235,32 @@ nav.tabs button:hover{color:var(--seal);}
   background:var(--paper); border:2px solid var(--line); border-radius:10px;
   padding:12px; font-size:1.1rem; font-weight:700; text-align:center;
 }
-.match-btn.right-item{font-size:.85rem; font-weight:600;}
+.match-btn.char-item{font-family:var(--font-kai); font-size:1.4rem;}
+.match-btn.right-item{font-size:.85rem; font-weight:600; font-family:'Noto Sans SC',sans-serif;}
 .match-btn.selected{border-color:var(--gold); background:#fbf1d8;}
 .match-btn.matched{border-color:var(--jade); background:#e9f3ee; color:var(--jade-dark); opacity:.65;}
 .match-btn.wrong{border-color:var(--wrong);}
-.match-status{display:flex; justify-content:space-between; margin-bottom:12px; font-weight:700; color:var(--ink-soft);}
+.match-status{display:flex; justify-content:space-between; margin-bottom:12px; font-weight:700; color:var(--ink-soft); flex-wrap:wrap; gap:6px;}
 
-/* ============ FLASHCARDS (翻转闪卡) ============ */
-.flash-stage{display:flex; flex-direction:column; align-items:center; gap:14px;}
-.flash-progress{color:var(--ink-soft); font-weight:700;}
-.flip-card{width:220px; height:220px; perspective:1000px;}
-.flip-inner{position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d; cursor:pointer;}
-.flip-inner.flipped{transform:rotateY(180deg);}
-.flip-face{
-  position:absolute; inset:0; backface-visibility:hidden; border-radius:12px;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  border:2.5px solid var(--seal); background:var(--paper);
+/* ============ MEMORY MATCH (翻转消消乐) ============ */
+.mem-topbar{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; font-weight:700; color:var(--ink-soft);}
+.mem-topbar .lv-tag{color:var(--seal); font-weight:900;}
+.mem-grid{display:grid; gap:8px; margin:0 auto; max-width:520px;}
+.mem-card{
+  aspect-ratio:1/1; border-radius:8px; border:2px solid var(--line); background:var(--seal);
+  position:relative; display:flex; align-items:center; justify-content:center; cursor:pointer;
+  transition:transform .15s, background .15s, border-color .15s;
 }
-.flip-face.front{}
-.flip-face.front .glyph{font-size:96px; font-weight:900;}
-.flip-face.back{transform:rotateY(180deg); text-align:center; padding:10px; gap:6px;}
-.flip-face.back .py{font-size:1.6rem; font-weight:800; color:var(--jade-dark);}
-.flip-face.back .meaning{color:var(--ink-soft); margin-top:6px;}
-.flash-controls{display:flex; gap:10px; flex-wrap:wrap; justify-content:center;}
-.flash-know-buttons{display:flex; gap:12px;}
+.mem-card:active{transform:scale(.95);}
+.mem-card .mem-face{width:100%; height:100%; display:flex; align-items:center; justify-content:center; border-radius:6px;}
+.mem-card .mem-back{color:rgba(255,255,255,.6); font-weight:900;}
+.mem-card .mem-front{display:none; font-weight:900; font-family:var(--font-kai); color:var(--ink);}
+.mem-card.revealed{background:var(--paper); border-color:var(--gold);}
+.mem-card.revealed .mem-back{display:none;}
+.mem-card.revealed .mem-front{display:flex;}
+.mem-card.matched{background:#e9f3ee; border-color:var(--jade); opacity:.5; cursor:default;}
+.mem-card.joker.revealed{border-color:var(--gold); background:#fff6de;}
+.mem-card.wrongflash{border-color:var(--wrong);}
 
 /* ============ BINGO ============ */
 .bingo-clue{
@@ -235,7 +271,7 @@ nav.tabs button:hover{color:var(--seal);}
 .bingo-cell{
   background:var(--paper); border:2px solid var(--line); border-radius:8px;
   aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
-  font-size:1.6rem; font-weight:900; position:relative;
+  font-size:1.6rem; font-weight:900; position:relative; font-family:var(--font-kai);
 }
 .bingo-cell.marked{background:#e9f3ee; border-color:var(--jade); color:var(--jade-dark);}
 .bingo-cell.bingo-line{background:#fbf1d8; border-color:var(--gold);}
@@ -247,13 +283,14 @@ nav.tabs button:hover{color:var(--seal);}
 .progressbar{flex:1; min-width:120px; height:10px; background:var(--paper); border:1px solid var(--line); border-radius:6px; overflow:hidden; margin:0 14px;}
 .progressbar-fill{height:100%; background:var(--seal); transition:width .3s;}
 .level-question{text-align:center; margin:20px 0;}
-.level-question .prompt-glyph{font-size:88px; font-weight:900;}
+.level-question .prompt-glyph{font-size:88px; font-weight:900; font-family:var(--font-kai);}
 .level-question .prompt-text{font-size:1.6rem; font-weight:800; color:var(--jade-dark);}
 .level-options{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; max-width:480px; margin:0 auto;}
 .level-opt{
   background:var(--paper); border:2px solid var(--line); border-radius:10px;
   padding:16px; font-size:1.2rem; font-weight:800;
 }
+.level-opt.char-opt{font-family:var(--font-kai); font-size:1.6rem;}
 .level-opt.correct{border-color:var(--jade); background:#e9f3ee;}
 .level-opt.wrong{border-color:var(--wrong); background:#fbeceb;}
 .score-tag{font-weight:900; color:var(--gold);}
@@ -265,6 +302,7 @@ nav.tabs button:hover{color:var(--seal);}
 .speed-cell{
   background:var(--paper); border:2px solid var(--line); border-radius:8px;
   aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:900;
+  font-family:var(--font-kai);
 }
 .speed-cell.correct-flash{background:#e9f3ee; border-color:var(--jade);}
 
@@ -279,8 +317,6 @@ footer.foot{text-align:center; color:var(--ink-soft); font-size:.8rem; margin-to
 @media (max-width:520px){
   header.top .brush-title{font-size:2.3rem;}
   .lookup-card{gap:12px;}
-  .flip-card{width:170px; height:170px;}
-  .flip-face.front .glyph{font-size:72px;}
   .level-question .prompt-glyph{font-size:64px;}
 }
 </style>
@@ -292,6 +328,21 @@ footer.foot{text-align:center; color:var(--ink-soft); font-size:.8rem; margin-to
     <h1 class="brush-title">字 · 境</h1>
     <p class="sub">汉字认读乐园 —— 查笔画，练认字，玩到会为止</p>
   </header>
+
+  <div class="card collab-bar" id="collabBar">
+    <div class="collab-row">
+      <label>🤝 房间号</label>
+      <input id="roomInput" placeholder="如 A1B2" maxlength="8">
+      <label>身份</label>
+      <select id="roleSelect">
+        <option value="老师">老师</option>
+        <option value="学生">学生</option>
+      </select>
+      <button class="btn secondary" id="connectBtn" type="button">开始同步</button>
+      <button class="btn ghost" id="disconnectBtn" type="button" style="display:none;">断开同步</button>
+    </div>
+    <p class="hint" id="collabStatus"><span class="dot off"></span>未连接：目前只有本机可见。老师和学生分别打开这个页面、输入<b>同一个房间号</b>并点击「开始同步」，即可实时共享字库和游戏进度（约 1~2 秒延迟）。</p>
+  </div>
 
   <nav class="tabs">
     <button data-tab="lookup" class="active">✍️ 笔画查询</button>
@@ -307,6 +358,7 @@ footer.foot{text-align:center; color:var(--ink-soft); font-size:.8rem; margin-to
         <button type="submit" class="btn">查询笔画</button>
       </form>
       <p class="hint">输入汉字后可以查看笔画数、拼音、含义，还能播放笔顺动画、跟着练习书写，一键加入下方的游戏字库。</p>
+      <p class="hint lib-warning" id="libWarning">提示：笔顺动画组件正在加载中，如果长时间未出现动画，可以刷新页面重试一次（不影响拼音、含义、笔画数的查询）。</p>
     </div>
     <div id="lookupResults" class="lookup-results"></div>
   </section>
@@ -320,19 +372,30 @@ footer.foot{text-align:center; color:var(--ink-soft); font-size:.8rem; margin-to
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0">自定义添加</h3>
-      <p class="hint">也可以自己输入一个汉字、拼音和含义，加入字库（拼音、含义会用于游戏里的题目）。</p>
+      <h3 style="margin-top:0">自定义添加（可一次输入多个字）</h3>
+      <p class="hint">
+        方式一：直接输入多个汉字，例如 <b>山水火木</b>，会自动匹配已知拼音含义；<br>
+        方式二：一行一个字，格式为「字,拼音,含义」，例如 <b>鲸,jīng,鲸鱼</b>，可以多行一起输入。<br>
+        添加后会自动保存进下方「收藏夹」（本机长期保存），如果已开启同步，也会立刻同步给对方。
+      </p>
       <div class="custom-form">
-        <input name="char" placeholder="字" maxlength="1">
-        <input name="py" placeholder="拼音 如 xué">
-        <input name="meaning" placeholder="含义 如：学习">
-        <button class="btn secondary" id="customAddBtn" type="button">添加</button>
+        <textarea id="customTextarea" placeholder="山水火木&#10;鲸,jīng,鲸鱼"></textarea>
+        <div class="row">
+          <button class="btn secondary" id="customAddBtn" type="button">＋ 添加并收藏</button>
+          <span class="hint" id="customMsg"></span>
+        </div>
       </div>
     </div>
 
     <div class="card">
+      <h3 style="margin-top:0">⭐ 我的收藏夹（本机长期保存）</h3>
+      <p class="hint">这里是你自定义添加过的字，随时一键加入字库，无需重复输入。收藏夹是本机个人的，不会同步给对方。</p>
+      <div class="chip-row" id="favoriteChips"></div>
+    </div>
+
+    <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h3 style="margin:0">当前字库（<span class="bank-count" id="bankCount">0</span> 字）</h3>
+        <h3 style="margin:0">当前游戏字库（<span class="bank-count" id="bankCount">0</span> 字）</h3>
         <div style="display:flex; gap:8px;">
           <button class="btn ghost" id="resetBankBtn" type="button">恢复默认</button>
           <button class="btn ghost" id="clearBankBtn" type="button">清空字库</button>
@@ -346,7 +409,7 @@ footer.foot{text-align:center; color:var(--ink-soft); font-size:.8rem; margin-to
   <section id="tab-games" class="panel">
     <div class="game-picker" id="gamePicker">
       <button data-game="match"><span class="g-name">🔗 连连看</span><span class="g-desc">汉字配对拼音含义</span></button>
-      <button data-game="flash"><span class="g-name">🃏 翻转闪卡</span><span class="g-desc">翻卡认字，标记生词</span></button>
+      <button data-game="memory"><span class="g-name">🃏 翻转消消乐</span><span class="g-desc">翻牌找相同，闯关变大</span></button>
       <button data-game="bingo"><span class="g-name">🎯 认字 Bingo</span><span class="g-desc">听提示找汉字连线</span></button>
       <button data-game="level"><span class="g-name">🚩 汉字闯关</span><span class="g-desc">一关一关选出正确答案</span></button>
       <button data-game="speed"><span class="g-name">⚡ 极速点字</span><span class="g-desc">限时快速点出汉字</span></button>
@@ -357,7 +420,14 @@ footer.foot{text-align:center; color:var(--ink-soft); font-size:.8rem; margin-to
   <footer class="foot">识字如集章，一字一枚印 · 祝小朋友天天认字进步 🌾</footer>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/hanzi-writer/3.7.0/hanzi-writer.min.js"></script>
+<script>
+  function __loadHwFallback(){
+    var s = document.createElement('script');
+    s.src = 'https://unpkg.com/hanzi-writer@3.7.3/dist/hanzi-writer.min.js';
+    document.head.appendChild(s);
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js" onerror="__loadHwFallback()"></script>
 <script>
 (function(){
 "use strict";
@@ -406,6 +476,7 @@ const CATEGORIES = RAW.map(([name, list])=>{
   });
   return {name, chars};
 });
+const BUILTIN_CHARS = new Set(Object.keys(DICT));
 
 const DEFAULT_BANK = ["一","二","三","人","大","小","山","水","火","木","日","月","爸","妈","猫","狗"];
 
@@ -413,10 +484,13 @@ const DEFAULT_BANK = ["一","二","三","人","大","小","山","水","火","木
    2. 全局状态
 ------------------------------------------------------------------*/
 let bank = DEFAULT_BANK.slice();
+let customFavorites = {};   // 本机长期收藏 {char:{py,meaning}}，不参与同步
 let strokeCache = {};
-let activeTimers = [];       // 记录当前游戏用到的定时器，切换游戏时清理
-let currentGame = null;
-const hwReady = (typeof HanziWriter !== "undefined");
+let activeTimers = [];      // 当前游戏用到的一次性定时器，切换/重开游戏时清理
+let currentGame = null;     // "match" | "memory" | "bingo" | "level" | "speed" | null
+let gameModel = null;       // 当前游戏的完整可序列化状态（同步的核心）
+
+function hwAvailable(){ return typeof HanziWriter !== "undefined"; }
 
 function clearActiveTimers(){
   activeTimers.forEach(id=>{ clearInterval(id); clearTimeout(id); });
@@ -443,12 +517,189 @@ function stampFx(x,y,text){
   setTimeout(()=>el.remove(), 750);
 }
 function stampAt(elm, text){
+  if(!elm) return;
   const r = elm.getBoundingClientRect();
   stampFx(r.left + r.width/2, r.top + r.height/2, text);
 }
 
 /* ---------------------------------------------------------------
-   3. Tab 切换
+   3. 协同同步层（基于共享存储的轮询，近实时，非严格即时）
+------------------------------------------------------------------*/
+const collab = {
+  connected:false,
+  room:null,
+  role:"老师",
+  clientId: Math.random().toString(36).slice(2,10),
+  lastAppliedTs:0,
+  pollTimer:null,
+  lastUpdatedBy:""
+};
+const storageOk = !!(window.storage && window.storage.get && window.storage.set);
+
+function roomStateKey(){ return "zijing_room_" + collab.room + "_state"; }
+function roomPresenceKey(){ return "zijing_room_" + collab.room + "_p_" + collab.clientId; }
+function roomPresencePrefix(){ return "zijing_room_" + collab.room + "_p_"; }
+
+function collectCustomDefs(){
+  // 把当前字库里"内置词典没有"的自定义字的释义一起打包，
+  // 这样对方即使没有收藏过这个字，也能看到正确的拼音和含义。
+  const defs = {};
+  bank.forEach(ch=>{
+    if(!BUILTIN_CHARS.has(ch) && DICT[ch]) defs[ch] = DICT[ch];
+  });
+  return defs;
+}
+
+async function broadcast(){
+  if(!collab.connected) return;
+  const snapshot = {
+    ts: Date.now(),
+    updatedBy: collab.role,
+    bank: bank.slice(),
+    customDefs: collectCustomDefs(),
+    currentGame: currentGame,
+    gameModel: gameModel
+  };
+  try{
+    await window.storage.set(roomStateKey(), JSON.stringify(snapshot), true);
+    collab.lastAppliedTs = snapshot.ts;
+  }catch(e){ /* 网络或存储异常时静默失败，不影响本机继续使用 */ }
+}
+
+function syncBank(){ renderBankChips(); broadcast(); }
+function commit(){ renderCurrentGame(); broadcast(); }
+
+function applyRemoteSnapshot(remote){
+  if(remote.customDefs){
+    Object.keys(remote.customDefs).forEach(ch=>{ if(!DICT[ch]) DICT[ch] = remote.customDefs[ch]; });
+  }
+  if(remote.bank) bank = remote.bank.slice();
+  currentGame = remote.currentGame || null;
+  gameModel = remote.gameModel || null;
+  collab.lastUpdatedBy = remote.updatedBy || "";
+
+  renderBankChips();
+  document.querySelectorAll("#gamePicker button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.game === currentGame);
+  });
+  if(currentGame && gameModel){
+    renderCurrentGame();
+  } else {
+    gameArea.innerHTML = "";
+  }
+}
+
+async function touchPresence(){
+  if(!collab.connected) return;
+  try{ await window.storage.set(roomPresenceKey(), JSON.stringify({role:collab.role, ts:Date.now()}), true); }
+  catch(e){}
+}
+async function countPresence(){
+  try{
+    const listRes = await window.storage.list(roomPresencePrefix(), true);
+    if(!listRes || !listRes.keys || listRes.keys.length===0) return 1;
+    const now = Date.now();
+    let count = 0;
+    for(const k of listRes.keys){
+      try{
+        const r = await window.storage.get(k, true);
+        if(r && r.value){
+          const d = JSON.parse(r.value);
+          if(now - d.ts < 6000) count++;
+        }
+      }catch(e){}
+    }
+    return Math.max(count,1);
+  }catch(e){ return 1; }
+}
+
+function updateCollabStatusText(onlineCount){
+  const el = document.getElementById("collabStatus");
+  if(!collab.connected){
+    el.classList.remove("live");
+    el.innerHTML = '<span class="dot off"></span>未连接：目前只有本机可见。老师和学生分别打开这个页面、输入<b>同一个房间号</b>并点击「开始同步」，即可实时共享字库和游戏进度（约 1~2 秒延迟）。';
+    return;
+  }
+  el.classList.add("live");
+  const who = collab.lastUpdatedBy ? `最近操作：${collab.lastUpdatedBy}` : "等待第一次操作…";
+  el.innerHTML = `<span class="dot"></span>已连接 · 房间 <b>${collab.room}</b> · 身份：${collab.role} · 在线约 ${onlineCount||1} 人 · ${who}`;
+}
+
+async function pollRoom(){
+  if(!collab.connected) return;
+  touchPresence();
+  try{
+    const res = await window.storage.get(roomStateKey(), true);
+    if(res && res.value){
+      const remote = JSON.parse(res.value);
+      if(remote.ts !== collab.lastAppliedTs){
+        collab.lastAppliedTs = remote.ts;
+        applyRemoteSnapshot(remote);
+      }
+    }
+  }catch(e){}
+  const n = await countPresence();
+  updateCollabStatusText(n);
+}
+
+async function connectRoom(code, role){
+  collab.room = code;
+  collab.role = role;
+  collab.connected = true;
+  updateCollabStatusText(1);
+
+  let existing = null;
+  try{
+    const res = await window.storage.get(roomStateKey(), true);
+    if(res && res.value) existing = JSON.parse(res.value);
+  }catch(e){ existing = null; }
+
+  if(existing){
+    collab.lastAppliedTs = existing.ts || 0;
+    applyRemoteSnapshot(existing);
+  } else {
+    await broadcast(); // 房间是新的，把本机当前状态作为初始基线
+  }
+  await touchPresence();
+  collab.pollTimer = setInterval(pollRoom, 1200);
+}
+
+function disconnectRoom(){
+  collab.connected = false;
+  if(collab.pollTimer){ clearInterval(collab.pollTimer); collab.pollTimer = null; }
+  updateCollabStatusText(1);
+}
+
+document.getElementById("connectBtn").addEventListener("click", async ()=>{
+  if(!storageOk){
+    document.getElementById("collabStatus").innerHTML = '<span class="dot off"></span>当前环境不支持实时同步（缺少共享存储接口），仅可本机单独使用。';
+    return;
+  }
+  let code = document.getElementById("roomInput").value.trim().toUpperCase();
+  if(!code){
+    code = Math.random().toString(36).slice(2,6).toUpperCase();
+    document.getElementById("roomInput").value = code;
+  }
+  const role = document.getElementById("roleSelect").value;
+  const btn = document.getElementById("connectBtn");
+  btn.disabled = true; btn.textContent = "连接中…";
+  await connectRoom(code, role);
+  btn.style.display = "none";
+  document.getElementById("disconnectBtn").style.display = "inline-flex";
+  document.getElementById("roomInput").disabled = true;
+  document.getElementById("roleSelect").disabled = true;
+});
+document.getElementById("disconnectBtn").addEventListener("click", ()=>{
+  disconnectRoom();
+  const btn = document.getElementById("connectBtn");
+  btn.style.display = "inline-flex"; btn.disabled = false; btn.textContent = "开始同步";
+  document.getElementById("disconnectBtn").style.display = "none";
+  document.getElementById("roomInput").disabled = false;
+  document.getElementById("roleSelect").disabled = false;
+});
+
+/* ---------------------------------------------------------------
+   4. Tab 切换
 ------------------------------------------------------------------*/
 document.querySelectorAll("nav.tabs button").forEach(btn=>{
   btn.addEventListener("click", ()=>{
@@ -460,7 +711,7 @@ document.querySelectorAll("nav.tabs button").forEach(btn=>{
 });
 
 /* ---------------------------------------------------------------
-   4. 笔画查询
+   5. 笔画查询
 ------------------------------------------------------------------*/
 let lookupSeq = 0;
 document.getElementById("lookupForm").addEventListener("submit", e=>{
@@ -479,19 +730,20 @@ document.getElementById("lookupForm").addEventListener("submit", e=>{
 function renderLookupCard(ch, container){
   const id = "hw-mount-"+(lookupSeq++);
   const info = entryOf(ch);
+  const useHw = hwAvailable();
   const card = document.createElement("div");
   card.className = "card lookup-card";
   card.innerHTML = `
-    ${hwReady
+    ${useHw
       ? `<div class="hw-mount" id="${id}"></div>`
-      : `<div class="tianzige"><span class="glyph" style="font-size:64px;">${ch}</span></div>`
+      : `<div class="tianzige"><span class="glyph kai" style="font-size:64px;">${ch}</span></div>`
     }
     <div class="lookup-info">
       <div class="py">${info.py}</div>
       <div class="meaning">${info.meaning}</div>
       <span class="strokes-badge" id="${id}-strokes">笔画：${info.strokes ?? "查询中…"}</span>
       <div class="actions">
-        ${hwReady ? `<button class="btn secondary" data-act="play">▶ 播放笔顺</button>
+        ${useHw ? `<button class="btn secondary" data-act="play">▶ 播放笔顺</button>
         <button class="btn ghost" data-act="quiz">✏️ 练一练</button>` : ""}
         <button class="btn" data-act="add">＋ 加入字库</button>
       </div>
@@ -503,11 +755,10 @@ function renderLookupCard(ch, container){
   const msgBox = card.querySelector('[data-act="msg"]');
   const addBtn = card.querySelector('[data-act="add"]');
 
-  // 笔画数：优先用内置词典，否则尝试用 HanziWriter 数据
   if(info.strokes == null){
     if(strokeCache[ch] != null){
       strokeBadge.textContent = "笔画：" + strokeCache[ch];
-    } else if(hwReady && HanziWriter.loadCharacterData){
+    } else if(useHw && HanziWriter.loadCharacterData){
       HanziWriter.loadCharacterData(ch).then(d=>{
         const n = d.strokes.length;
         strokeCache[ch] = n;
@@ -519,7 +770,7 @@ function renderLookupCard(ch, container){
   }
 
   let writer = null;
-  if(hwReady){
+  if(useHw){
     try{
       writer = HanziWriter.create(id, ch, {
         width:130, height:130, padding:8,
@@ -535,7 +786,10 @@ function renderLookupCard(ch, container){
     }
     const playBtn = card.querySelector('[data-act="play"]');
     const quizBtn = card.querySelector('[data-act="quiz"]');
-    if(playBtn) playBtn.addEventListener("click", ()=>{ if(writer) writer.animateCharacter(); });
+    if(playBtn) playBtn.addEventListener("click", ()=>{
+      if(writer) writer.animateCharacter();
+      else msgBox.textContent = "笔顺动画暂时不可用，可稍后重试。";
+    });
     if(quizBtn) quizBtn.addEventListener("click", ()=>{
       if(!writer) return;
       msgBox.textContent = "跟着格子里的提示，用手指或鼠标写一写吧！";
@@ -548,13 +802,21 @@ function renderLookupCard(ch, container){
   }
 
   addBtn.addEventListener("click", ()=>{
-    addToBank([ch]);
+    if(!bank.includes(ch)) bank.push(ch);
+    syncBank();
     msgBox.textContent = "已加入游戏字库 ✓（可到「游戏乐园」开始玩）";
   });
 }
 
+setTimeout(()=>{
+  if(!hwAvailable()){
+    const w = document.getElementById("libWarning");
+    if(w) w.style.display = "block";
+  }
+}, 2500);
+
 /* ---------------------------------------------------------------
-   5. 我的字库
+   6. 我的字库（收藏夹本机持久化，游戏字库参与同步）
 ------------------------------------------------------------------*/
 function renderCategoryChips(){
   const box = document.getElementById("categoryChips");
@@ -564,7 +826,10 @@ function renderCategoryChips(){
     b.className = "chip";
     b.type = "button";
     b.textContent = `${cat.name}（${cat.chars.length}）`;
-    b.addEventListener("click", ()=>addToBank(cat.chars));
+    b.addEventListener("click", ()=>{
+      cat.chars.forEach(ch=>{ if(!bank.includes(ch)) bank.push(ch); });
+      syncBank();
+    });
     box.appendChild(b);
   });
 }
@@ -574,7 +839,7 @@ function renderBankChips(){
   box.innerHTML = "";
   document.getElementById("bankCount").textContent = bank.length;
   if(bank.length===0){
-    box.innerHTML = '<span class="hint">字库还是空的，去上面选一个主题，或手动添加汉字吧。</span>';
+    box.innerHTML = '<span class="hint">字库还是空的，去上面选一个主题，或在收藏夹中添加汉字吧。</span>';
     return;
   }
   bank.forEach(ch=>{
@@ -582,56 +847,116 @@ function renderBankChips(){
     const chip = document.createElement("span");
     chip.className = "bank-chip";
     chip.title = `${info.py} · ${info.meaning}`;
-    chip.innerHTML = `${ch} <button class="x" type="button" aria-label="移除${ch}">×</button>`;
+    chip.innerHTML = `<span class="kai">${ch}</span> <button class="x" type="button" aria-label="移除${ch}">×</button>`;
     chip.querySelector(".x").addEventListener("click", ()=>{
       bank = bank.filter(c=>c!==ch);
-      renderBankChips();
+      syncBank();
     });
     box.appendChild(chip);
   });
 }
 
-function addToBank(chars){
-  chars.forEach(ch=>{ if(!bank.includes(ch)) bank.push(ch); });
-  renderBankChips();
+function renderFavoriteChips(){
+  const box = document.getElementById("favoriteChips");
+  box.innerHTML = "";
+  const keys = Object.keys(customFavorites);
+  if(keys.length===0){
+    box.innerHTML = '<span class="hint">收藏夹还是空的，在上面添加自定义汉字后会自动出现在这里。</span>';
+    return;
+  }
+  keys.forEach(ch=>{
+    const info = customFavorites[ch];
+    const chip = document.createElement("span");
+    chip.className = "fav-chip";
+    chip.innerHTML = `
+      <span class="fc-char">${ch}</span>
+      <span class="fc-meta">${info.py} · ${info.meaning}</span>
+      <button class="add-btn" type="button" title="加入字库">＋</button>
+      <button class="del-btn" type="button" title="从收藏夹删除">×</button>`;
+    chip.querySelector(".add-btn").addEventListener("click", ()=>{
+      if(!bank.includes(ch)) bank.push(ch);
+      syncBank();
+    });
+    chip.querySelector(".del-btn").addEventListener("click", ()=>{
+      delete customFavorites[ch];
+      if(!BUILTIN_CHARS.has(ch)) delete DICT[ch];
+      persistFavorites();
+      renderFavoriteChips();
+    });
+    box.appendChild(chip);
+  });
+}
+
+async function loadFavorites(){
+  if(!storageOk) return;
+  try{
+    const res = await window.storage.get("zi_favorites", false);
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      customFavorites = parsed || {};
+      Object.keys(customFavorites).forEach(ch=>{
+        if(!DICT[ch]) DICT[ch] = customFavorites[ch];
+      });
+    }
+  }catch(e){ /* 收藏夹为空或读取失败时忽略 */ }
+}
+async function persistFavorites(){
+  if(!storageOk) return;
+  try{ await window.storage.set("zi_favorites", JSON.stringify(customFavorites), false); }
+  catch(e){}
+}
+
+function parseBatchInput(text){
+  const lines = text.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  const entries = [];
+  lines.forEach(line=>{
+    const parts = line.split(/[,，]/).map(p=>p.trim()).filter(Boolean);
+    if(parts.length>=2 && parts[0].length===1 && /[\u4e00-\u9fa5]/.test(parts[0])){
+      entries.push({char:parts[0], py:parts[1]||"?", meaning:parts[2]||"待补充"});
+    } else {
+      const chars = line.replace(/[,，\s]/g,"").split("").filter(c=>/[\u4e00-\u9fa5]/.test(c));
+      chars.forEach(ch=>{
+        const known = DICT[ch];
+        entries.push({char:ch, py: known?known.py:"?", meaning: known?known.meaning:"待补充"});
+      });
+    }
+  });
+  return entries;
 }
 
 document.getElementById("customAddBtn").addEventListener("click", ()=>{
-  const form = document.querySelector(".custom-form");
-  const ch = form.querySelector('[name="char"]').value.trim();
-  const py = form.querySelector('[name="py"]').value.trim();
-  const meaning = form.querySelector('[name="meaning"]').value.trim();
-  if(!/^[\u4e00-\u9fa5]$/.test(ch)){
-    alertInline("请输入一个汉字（仅一个字）");
+  const textarea = document.getElementById("customTextarea");
+  const msg = document.getElementById("customMsg");
+  const entries = parseBatchInput(textarea.value);
+  if(entries.length===0){
+    msg.style.color = "var(--seal)";
+    msg.textContent = "请输入至少一个汉字，可以一次输入多个，也可以换行输入多条～";
     return;
   }
-  DICT[ch] = { py: py || "?", meaning: meaning || "暂无释义", strokes: DICT[ch]?.strokes ?? null };
-  addToBank([ch]);
-  form.querySelector('[name="char"]').value = "";
-  form.querySelector('[name="py"]').value = "";
-  form.querySelector('[name="meaning"]').value = "";
+  entries.forEach(e=>{
+    DICT[e.char] = { py:e.py, meaning:e.meaning, strokes: DICT[e.char]?.strokes ?? null };
+    customFavorites[e.char] = { py:e.py, meaning:e.meaning };
+    if(!bank.includes(e.char)) bank.push(e.char);
+  });
+  persistFavorites();
+  renderFavoriteChips();
+  syncBank();
+  textarea.value = "";
+  msg.style.color = "var(--jade-dark)";
+  msg.textContent = `已添加 ${entries.length} 个字到字库，并保存到收藏夹～`;
 });
-function alertInline(msg){
-  const el = document.createElement("div");
-  el.className = "hint";
-  el.style.color = "var(--seal)";
-  el.textContent = msg;
-  const box = document.querySelector(".custom-form");
-  box.parentNode.insertBefore(el, box.nextSibling);
-  setTimeout(()=>el.remove(), 2200);
-}
 
 document.getElementById("resetBankBtn").addEventListener("click", ()=>{
   bank = DEFAULT_BANK.slice();
-  renderBankChips();
+  syncBank();
 });
 document.getElementById("clearBankBtn").addEventListener("click", ()=>{
   bank = [];
-  renderBankChips();
+  syncBank();
 });
 
 /* ---------------------------------------------------------------
-   6. 游戏乐园 - 通用
+   7. 游戏乐园 - 通用调度
 ------------------------------------------------------------------*/
 const gameArea = document.getElementById("gameArea");
 
@@ -640,8 +965,7 @@ document.getElementById("gamePicker").addEventListener("click", e=>{
   if(!btn) return;
   document.querySelectorAll("#gamePicker button").forEach(b=>b.classList.remove("active"));
   btn.classList.add("active");
-  currentGame = btn.dataset.game;
-  startGame(currentGame);
+  startGame(btn.dataset.game);
 });
 
 function needBank(min, name){
@@ -659,29 +983,83 @@ function needBank(min, name){
 function startGame(name){
   clearActiveTimers();
   gameArea.innerHTML = "";
-  if(name==="match") return needBank(4,"连连看") && renderMatchGame();
-  if(name==="flash") return needBank(2,"翻转闪卡") && renderFlashGame();
-  if(name==="bingo") return needBank(9,"认字 Bingo") && renderBingoGame();
-  if(name==="level") return needBank(4,"汉字闯关") && renderLevelGame();
-  if(name==="speed") return needBank(6,"极速点字") && renderSpeedGame();
+  currentGame = name;
+  if(name==="match")  return needBank(4,"连连看")        && startMatchGame();
+  if(name==="memory") return needBank(4,"翻转消消乐")     && startMemoryGame(1);
+  if(name==="bingo")  return needBank(9,"认字 Bingo")     && startBingoGame();
+  if(name==="level")  return needBank(4,"汉字闯关")       && startLevelGame();
+  if(name==="speed")  return needBank(6,"极速点字")       && startSpeedGame();
 }
 
+function renderCurrentGame(){
+  if(!gameModel) return;
+  if(gameModel.type==="match")  return renderMatchGame(gameModel);
+  if(gameModel.type==="memory") return renderMemoryGame(gameModel);
+  if(gameModel.type==="bingo")  return renderBingoGame(gameModel);
+  if(gameModel.type==="level")  return renderLevelGame(gameModel);
+  if(gameModel.type==="speed")  return renderSpeedGame(gameModel);
+}
+
+// 每秒重绘一次当前游戏，用于刷新计时类显示（用时/倒计时），不产生额外的同步流量
+setInterval(()=>{ if(gameModel) renderCurrentGame(); }, 1000);
+
 /* ---------------------------------------------------------------
-   7. 连连看
+   8. 连连看
 ------------------------------------------------------------------*/
-function renderMatchGame(){
+function startMatchGame(){
   const pool = sample(bank, Math.min(8, bank.length));
-  const left = shuffle(pool);
-  const right = shuffle(pool);
-  let matchedCount = 0;
-  let selL = null, selR = null;
-  let seconds = 0;
+  gameModel = {
+    type:"match",
+    pool,
+    leftOrder: shuffle(pool),
+    rightOrder: shuffle(pool),
+    matched: [],
+    selL: null, selR: null,
+    wrongPair: null,
+    startTs: Date.now(),
+    done:false
+  };
+  commit();
+}
+
+function onMatchPick(ch, side, btnEl){
+  const m = gameModel;
+  if(!m || m.type!=="match" || m.matched.includes(ch)) return;
+  if(side==="L") m.selL = (m.selL===ch ? null : ch);
+  else m.selR = (m.selR===ch ? null : ch);
+  m.wrongPair = null;
+
+  if(m.selL && m.selR){
+    if(m.selL === m.selR){
+      m.matched.push(m.selL);
+      stampAt(btnEl, "对");
+      m.selL = null; m.selR = null;
+      if(m.matched.length === m.pool.length) m.done = true;
+      commit();
+    } else {
+      m.wrongPair = {l:m.selL, r:m.selR};
+      m.selL = null; m.selR = null;
+      commit();
+      const t = setTimeout(()=>{
+        if(gameModel===m){ m.wrongPair = null; commit(); }
+      }, 650);
+      activeTimers.push(t);
+    }
+  } else {
+    commit();
+  }
+}
+
+function renderMatchGame(m){
+  const elapsed = Math.floor((Date.now()-m.startTs)/1000);
+  const mm = String(Math.floor(elapsed/60)).padStart(2,"0");
+  const ss = String(elapsed%60).padStart(2,"0");
 
   gameArea.innerHTML = `
     <div class="card">
       <div class="match-status">
-        <span>已配对 <b id="mScore">0</b> / ${pool.length}</span>
-        <span>用时 <b id="mTimer">00:00</b></span>
+        <span>已配对 <b>${m.matched.length}</b> / ${m.pool.length}</span>
+        <span>用时 <b>${mm}:${ss}</b></span>
       </div>
       <div class="match-wrap">
         <div class="match-col" id="mLeft"></div>
@@ -693,418 +1071,479 @@ function renderMatchGame(){
   const leftBox = document.getElementById("mLeft");
   const rightBox = document.getElementById("mRight");
 
-  left.forEach(ch=>{
+  m.leftOrder.forEach(ch=>{
+    const isMatched = m.matched.includes(ch);
     const b = document.createElement("button");
-    b.className = "match-btn";
+    b.className = "match-btn char-item"
+      + (isMatched ? " matched" : "")
+      + (m.selL===ch ? " selected" : "")
+      + (m.wrongPair && m.wrongPair.l===ch ? " wrong" : "");
     b.textContent = ch;
-    b.dataset.char = ch;
-    b.addEventListener("click", ()=>onPick(b,"L"));
+    b.disabled = isMatched;
+    b.addEventListener("click", ()=>onMatchPick(ch,"L",b));
     leftBox.appendChild(b);
   });
-  right.forEach(ch=>{
+  m.rightOrder.forEach(ch=>{
+    const isMatched = m.matched.includes(ch);
     const info = entryOf(ch);
     const b = document.createElement("button");
-    b.className = "match-btn right-item";
+    b.className = "match-btn right-item"
+      + (isMatched ? " matched" : "")
+      + (m.selR===ch ? " selected" : "")
+      + (m.wrongPair && m.wrongPair.r===ch ? " wrong" : "");
     b.textContent = `${info.py} · ${info.meaning}`;
-    b.dataset.char = ch;
-    b.addEventListener("click", ()=>onPick(b,"R"));
+    b.disabled = isMatched;
+    b.addEventListener("click", ()=>onMatchPick(ch,"R",b));
     rightBox.appendChild(b);
   });
 
-  function onPick(btn, side){
-    if(btn.classList.contains("matched")) return;
-    if(side==="L"){
-      if(selL) selL.classList.remove("selected");
-      selL = btn; btn.classList.add("selected");
-    } else {
-      if(selR) selR.classList.remove("selected");
-      selR = btn; btn.classList.add("selected");
-    }
-    if(selL && selR){
-      if(selL.dataset.char === selR.dataset.char){
-        selL.classList.add("matched"); selR.classList.add("matched");
-        selL.classList.remove("selected"); selR.classList.remove("selected");
-        stampAt(selR, "对");
-        matchedCount++;
-        document.getElementById("mScore").textContent = matchedCount;
-        selL = null; selR = null;
-        if(matchedCount === pool.length){
-          clearActiveTimers();
-          document.getElementById("mDone").innerHTML = `<div class="result-banner">
-            <h3>全部配对成功！</h3>
-            <p>用时 ${document.getElementById("mTimer").textContent}</p>
-            <button class="btn" id="mReplay">再来一局</button>
-          </div>`;
-          document.getElementById("mReplay").addEventListener("click", renderMatchGame);
-        }
-      } else {
-        const l=selL, r=selR;
-        l.classList.add("wrong"); r.classList.add("wrong");
-        const t = setTimeout(()=>{
-          l.classList.remove("selected","wrong");
-          r.classList.remove("selected","wrong");
-        }, 500);
-        activeTimers.push(t);
-        selL = null; selR = null;
-      }
-    }
+  if(m.done){
+    document.getElementById("mDone").innerHTML = `<div class="result-banner">
+      <h3>全部配对成功！</h3>
+      <p>用时 ${mm}:${ss}</p>
+      <button class="btn" id="mReplay">再来一局</button>
+    </div>`;
+    document.getElementById("mReplay").addEventListener("click", startMatchGame);
   }
-
-  const timerId = setInterval(()=>{
-    seconds++;
-    const m = String(Math.floor(seconds/60)).padStart(2,"0");
-    const s = String(seconds%60).padStart(2,"0");
-    const el = document.getElementById("mTimer");
-    if(el) el.textContent = `${m}:${s}`;
-  },1000);
-  activeTimers.push(timerId);
 }
 
 /* ---------------------------------------------------------------
-   8. 翻转闪卡
+   9. 翻转消消乐（记忆配对，关卡从 3x3 升级到 4x4...）
 ------------------------------------------------------------------*/
-function renderFlashGame(order){
-  order = order || shuffle(bank);
-  let idx = 0;
-  let known = [], unknown = [];
+const JOKER = "__JOKER__";
+function pairsNeeded(size){ return Math.floor((size*size)/2); }
+function hasJoker(size){ return (size*size)%2===1; }
+
+function startMemoryGame(levelIdx){
+  const size = levelIdx + 2;
+  const pairs = pairsNeeded(size);
+
+  if(bank.length < pairs){
+    currentGame = "memory";
+    gameModel = null;
+    gameArea.innerHTML = `<div class="insufficient">
+      <p>第 ${levelIdx} 关（${size}×${size}）需要至少 <b>${pairs}</b> 个不同的汉字，
+      当前字库只有 <b>${bank.length}</b> 个。</p>
+      <button class="btn" id="mgAddBtn" type="button">去字库添加汉字</button>
+      <button class="btn ghost" id="mgBackBtn" type="button">重玩第 1 关</button>
+    </div>`;
+    document.getElementById("mgAddBtn").addEventListener("click", ()=>{
+      document.querySelector('nav.tabs button[data-tab="bank"]').click();
+    });
+    document.getElementById("mgBackBtn").addEventListener("click", ()=>startMemoryGame(1));
+    return;
+  }
+
+  const chosen = sample(bank, pairs);
+  let cards = chosen.concat(chosen);
+  if(hasJoker(size)) cards.push(JOKER);
+  cards = shuffle(cards);
+
+  gameModel = {
+    type:"memory",
+    level: levelIdx, size, pairs,
+    cards,
+    matchedIdx: [],
+    revealed: [],
+    locked:false,
+    startTs: Date.now(),
+    done:false
+  };
+  commit();
+}
+
+function onMemCardClick(idx, btnEl){
+  const m = gameModel;
+  if(!m || m.type!=="memory" || m.locked) return;
+  if(m.matchedIdx.includes(idx) || m.revealed.includes(idx)) return;
+
+  if(m.cards[idx] === JOKER){
+    m.matchedIdx.push(idx);
+    stampAt(btnEl, "+5");
+    if(m.matchedIdx.length === m.cards.length) m.done = true;
+    commit();
+    return;
+  }
+
+  m.revealed.push(idx);
+
+  if(m.revealed.length < 2){
+    commit();
+    return;
+  }
+
+  const [a,b] = m.revealed;
+  if(m.cards[a] === m.cards[b]){
+    m.matchedIdx.push(a,b);
+    m.revealed = [];
+    stampAt(btnEl, "对");
+    if(m.matchedIdx.length === m.cards.length) m.done = true;
+    commit();
+  } else {
+    m.locked = true;
+    commit();
+    const t = setTimeout(()=>{
+      if(gameModel===m){
+        m.revealed = [];
+        m.locked = false;
+        commit();
+      }
+    }, 700);
+    activeTimers.push(t);
+  }
+}
+
+function renderMemoryGame(m){
+  const elapsed = Math.floor((Date.now()-m.startTs)/1000);
+  const mm = String(Math.floor(elapsed/60)).padStart(2,"0");
+  const ss = String(elapsed%60).padStart(2,"0");
+  const fontSize = Math.max(15, 46 - m.size*4);
+  const nonJokerMatched = m.matchedIdx.filter(i=>m.cards[i]!==JOKER).length;
 
   gameArea.innerHTML = `
-    <div class="card flash-stage">
-      <div class="flash-progress" id="fProgress"></div>
-      <div class="flip-card"><div class="flip-inner" id="fInner">
-        <div class="flip-face front"><span class="glyph" id="fGlyph"></span></div>
-        <div class="flip-face back">
-          <div class="py" id="fPy"></div>
-          <div class="meaning" id="fMeaning"></div>
-        </div>
-      </div></div>
-      <div class="flash-know-buttons">
-        <button class="btn ghost" id="fNo">❌ 还不认识</button>
-        <button class="btn secondary" id="fYes">✅ 我认识</button>
+    <div class="card">
+      <div class="mem-topbar">
+        <span>第 <span class="lv-tag">${m.level}</span> 关（${m.size}×${m.size}）</span>
+        <span>已配对 <b>${Math.floor(nonJokerMatched/2)}</b> / ${m.pairs}</span>
+        <span>用时 <b>${mm}:${ss}</b></span>
+        <button class="btn ghost" id="mgRestart" type="button" style="padding:6px 14px;">重玩本关</button>
       </div>
-      <div class="flash-controls">
-        <button class="btn ghost" id="fPrev">⬅ 上一张</button>
-        <button class="btn ghost" id="fShuffle">🔀 打乱顺序</button>
-        <button class="btn ghost" id="fNext">下一张 ➡</button>
-      </div>
-      <div id="fDone"></div>
+      <div class="mem-grid" id="mgGrid" style="grid-template-columns:repeat(${m.size},1fr);"></div>
+      <div id="mgDone" style="margin-top:16px;"></div>
     </div>`;
 
-  function show(){
-    if(idx >= order.length){ finish(); return; }
-    const ch = order[idx];
-    const info = entryOf(ch);
-    document.getElementById("fGlyph").textContent = ch;
-    document.getElementById("fPy").textContent = info.py;
-    document.getElementById("fMeaning").textContent = info.meaning;
-    document.getElementById("fInner").classList.remove("flipped");
-    document.getElementById("fProgress").textContent = `${idx+1} / ${order.length}　（已认识 ${known.length}　待复习 ${unknown.length}）`;
-  }
-  function finish(){
-    document.getElementById("fDone").innerHTML = `<div class="result-banner">
-      <h3>翻卡完成！</h3>
-      <p>认识 ${known.length} 个，待复习 ${unknown.length} 个</p>
-      <button class="btn secondary" id="fReviewBtn" ${unknown.length? "" : "disabled"}>只复习生词</button>
-      <button class="btn" id="fRestartBtn">重新开始</button>
-    </div>`;
-    document.getElementById("fRestartBtn").addEventListener("click", ()=>renderFlashGame());
-    document.getElementById("fReviewBtn").addEventListener("click", ()=>renderFlashGame(shuffle(unknown)));
-  }
-  document.getElementById("fInner").addEventListener("click", ()=>{
-    document.getElementById("fInner").classList.toggle("flipped");
+  const grid = document.getElementById("mgGrid");
+  m.cards.forEach((val,i)=>{
+    const isMatched = m.matchedIdx.includes(i);
+    const isRevealed = isMatched || m.revealed.includes(i);
+    const cell = document.createElement("button");
+    cell.className = "mem-card"
+      + (val===JOKER ? " joker" : "")
+      + (isRevealed ? " revealed" : "")
+      + (isMatched ? " matched" : "");
+    cell.innerHTML = `
+      <span class="mem-face mem-back" style="font-size:${fontSize}px;">?</span>
+      <span class="mem-face mem-front" style="font-size:${fontSize}px;">${val===JOKER ? "🎁" : val}</span>`;
+    if(!isRevealed && !isMatched){
+      cell.addEventListener("click", ()=>onMemCardClick(i, cell));
+    }
+    grid.appendChild(cell);
   });
-  document.getElementById("fYes").addEventListener("click", ()=>{ known.push(order[idx]); idx++; show(); });
-  document.getElementById("fNo").addEventListener("click", ()=>{ unknown.push(order[idx]); idx++; show(); });
-  document.getElementById("fNext").addEventListener("click", ()=>{ if(idx<order.length-1){ idx++; show(); } });
-  document.getElementById("fPrev").addEventListener("click", ()=>{ if(idx>0){ idx--; show(); } });
-  document.getElementById("fShuffle").addEventListener("click", ()=>{ order = shuffle(order); idx=0; show(); });
 
-  show();
+  if(m.done){
+    document.getElementById("mgDone").innerHTML = `<div class="result-banner">
+      <h3>第 ${m.level} 关完成！</h3>
+      <p>用时 ${mm}:${ss}</p>
+      <button class="btn" id="mgNext">下一关（${m.size+1}×${m.size+1}）→</button>
+      <button class="btn ghost" id="mgReplay">重玩本关</button>
+    </div>`;
+    document.getElementById("mgNext").addEventListener("click", ()=>startMemoryGame(m.level+1));
+    document.getElementById("mgReplay").addEventListener("click", ()=>startMemoryGame(m.level));
+  }
+  document.getElementById("mgRestart").addEventListener("click", ()=>startMemoryGame(m.level));
 }
 
 /* ---------------------------------------------------------------
-   9. 认字 Bingo
+   10. 认字 Bingo
 ------------------------------------------------------------------*/
-function renderBingoGame(){
+function startBingoGame(){
   const size = bank.length >= 16 ? 4 : 3;
   const total = size*size;
-  const cells = sample(bank, total);
-  const marked = new Array(total).fill(false);
-  let calledChars = [];
-  let currentClue = null;
-  let bingoLines = new Set();
+  gameModel = {
+    type:"bingo",
+    size,
+    cells: sample(bank, total),
+    marked: new Array(total).fill(false),
+    calledChars: [],
+    currentClue: null,
+    bingoLines: []
+  };
+  commit();
+}
 
+function onBingoDraw(){
+  const m = gameModel;
+  if(!m || m.type!=="bingo") return;
+  const remaining = m.cells.filter(ch=>!m.calledChars.includes(ch));
+  if(remaining.length===0){ commit(); return; }
+  m.currentClue = remaining[Math.floor(Math.random()*remaining.length)];
+  m.calledChars.push(m.currentClue);
+  commit();
+}
+
+function onBingoCellClick(i, cell){
+  const m = gameModel;
+  if(!m || m.type!=="bingo" || m.marked[i] || !m.currentClue) return;
+  if(m.cells[i] === m.currentClue){
+    m.marked[i] = true;
+    stampAt(cell, "对");
+    m.currentClue = null;
+    checkBingoLines(m);
+    commit();
+  } else {
+    cell.classList.add("shake");
+  }
+}
+
+function checkBingoLines(m){
+  const size = m.size;
+  const lineKey = (type,idx)=> type+idx;
+  const lines = [];
+  for(let r=0;r<size;r++) lines.push({key:lineKey("r",r), idxs:Array.from({length:size},(_,c)=>r*size+c)});
+  for(let c=0;c<size;c++) lines.push({key:lineKey("c",c), idxs:Array.from({length:size},(_,r)=>r*size+c)});
+  lines.push({key:"d1", idxs:Array.from({length:size},(_,i)=>i*size+i)});
+  lines.push({key:"d2", idxs:Array.from({length:size},(_,i)=>i*size+(size-1-i))});
+  lines.forEach(line=>{
+    if(line.idxs.every(i=>m.marked[i]) && !m.bingoLines.includes(line.key)){
+      m.bingoLines.push(line.key);
+    }
+  });
+}
+
+function renderBingoGame(m){
   gameArea.innerHTML = `
     <div class="card">
       <div class="bingo-topbar">
         <button class="btn secondary" id="bDraw">🎴 抽题</button>
         <button class="btn ghost" id="bRestart">重新开始</button>
       </div>
-      <div class="bingo-clue" id="bClue">点击「抽题」开始吧！</div>
-      <div class="bingo-grid" id="bGrid" style="grid-template-columns:repeat(${size},1fr);"></div>
+      <div class="bingo-clue" id="bClue"></div>
+      <div class="bingo-grid" id="bGrid" style="grid-template-columns:repeat(${m.size},1fr);"></div>
       <div id="bDone" style="margin-top:14px;"></div>
     </div>`;
 
+  const clueBox = document.getElementById("bClue");
+  if(m.currentClue){
+    const info = entryOf(m.currentClue);
+    clueBox.textContent = `请找出：${info.py} —— ${info.meaning}`;
+  } else if(m.calledChars.length===0){
+    clueBox.textContent = "点击「抽题」开始吧！";
+  } else if(m.calledChars.length >= m.cells.length){
+    clueBox.textContent = "题目已经抽完啦！";
+  } else {
+    clueBox.textContent = "抽对啦！点「抽题」出下一题～";
+  }
+
   const grid = document.getElementById("bGrid");
-  cells.forEach((ch,i)=>{
+  const highlighted = new Set();
+  const size = m.size;
+  m.bingoLines.forEach(key=>{
+    let idxs = [];
+    if(key[0]==="r") idxs = Array.from({length:size},(_,c)=>Number(key.slice(1))*size+c);
+    else if(key[0]==="c") idxs = Array.from({length:size},(_,r)=>r*size+Number(key.slice(1)));
+    else if(key==="d1") idxs = Array.from({length:size},(_,i)=>i*size+i);
+    else if(key==="d2") idxs = Array.from({length:size},(_,i)=>i*size+(size-1-i));
+    idxs.forEach(i=>highlighted.add(i));
+  });
+
+  m.cells.forEach((ch,i)=>{
     const cell = document.createElement("button");
-    cell.className = "bingo-cell";
+    cell.className = "bingo-cell"
+      + (m.marked[i] ? " marked" : "")
+      + (highlighted.has(i) ? " bingo-line" : "");
     cell.textContent = ch;
-    cell.dataset.idx = i;
-    cell.addEventListener("click", ()=>onCellClick(cell,i));
+    cell.addEventListener("click", ()=>onBingoCellClick(i, cell));
     grid.appendChild(cell);
   });
 
-  function onCellClick(cell,i){
-    if(marked[i] || !currentClue) return;
-    if(cells[i] === currentClue){
-      marked[i] = true;
-      cell.classList.add("marked");
-      stampAt(cell,"对");
-      currentClue = null;
-      document.getElementById("bClue").textContent = "抽对啦！点「抽题」出下一题～";
-      checkLines();
-    } else {
-      cell.classList.add("shake");
-      setTimeout(()=>cell.classList.remove("shake"),400);
-    }
+  const doneBox = document.getElementById("bDone");
+  if(m.marked.every(Boolean)){
+    doneBox.innerHTML = `<div class="result-banner">
+      <h3>满贯 Bingo！</h3><p>全部格子都认出来啦，太厉害了！</p>
+      <button class="btn" id="bReplay">再来一局</button></div>`;
+    document.getElementById("bReplay").addEventListener("click", startBingoGame);
+  } else if(m.bingoLines.length>0){
+    doneBox.innerHTML = `<p class="hint" style="color:var(--gold); font-weight:800; font-size:1.05rem;">🎉 已经连成 ${m.bingoLines.length} 条线啦！</p>`;
   }
 
-  function checkLines(){
-    let newLine = false;
-    // rows
-    for(let r=0;r<size;r++){
-      const idxs = Array.from({length:size},(_,c)=>r*size+c);
-      if(idxs.every(i=>marked[i]) && !bingoLines.has("r"+r)){ bingoLines.add("r"+r); newLine=true; highlight(idxs); }
-    }
-    // cols
-    for(let c=0;c<size;c++){
-      const idxs = Array.from({length:size},(_,r)=>r*size+c);
-      if(idxs.every(i=>marked[i]) && !bingoLines.has("c"+c)){ bingoLines.add("c"+c); newLine=true; highlight(idxs); }
-    }
-    // diagonals
-    const d1 = Array.from({length:size},(_,i)=>i*size+i);
-    const d2 = Array.from({length:size},(_,i)=>i*size+(size-1-i));
-    if(d1.every(i=>marked[i]) && !bingoLines.has("d1")){ bingoLines.add("d1"); newLine=true; highlight(d1); }
-    if(d2.every(i=>marked[i]) && !bingoLines.has("d2")){ bingoLines.add("d2"); newLine=true; highlight(d2); }
-
-    if(newLine){
-      const banner = document.createElement("div");
-      banner.className = "hint";
-      banner.style.color = "var(--gold)"; banner.style.fontWeight="800"; banner.style.fontSize="1.1rem";
-      banner.textContent = "🎉 Bingo！连成一线！";
-      document.getElementById("bDone").prepend(banner);
-      setTimeout(()=>banner.remove(),2200);
-    }
-    if(marked.every(Boolean)){
-      document.getElementById("bDone").innerHTML = `<div class="result-banner">
-        <h3>满贯 Bingo！</h3><p>全部格子都认出来啦，太厉害了！</p>
-        <button class="btn" id="bReplay">再来一局</button></div>`;
-      document.getElementById("bReplay").addEventListener("click", renderBingoGame);
-    }
-  }
-  function highlight(idxs){
-    idxs.forEach(i=>grid.children[i].classList.add("bingo-line"));
-  }
-
-  document.getElementById("bDraw").addEventListener("click", ()=>{
-    const remaining = cells.filter(ch=>!calledChars.includes(ch));
-    if(remaining.length===0){
-      document.getElementById("bClue").textContent = "题目已经抽完啦！";
-      return;
-    }
-    currentClue = remaining[Math.floor(Math.random()*remaining.length)];
-    calledChars.push(currentClue);
-    const info = entryOf(currentClue);
-    document.getElementById("bClue").textContent = `请找出：${info.py} —— ${info.meaning}`;
-  });
-  document.getElementById("bRestart").addEventListener("click", renderBingoGame);
+  document.getElementById("bDraw").addEventListener("click", onBingoDraw);
+  document.getElementById("bRestart").addEventListener("click", startBingoGame);
 }
 
 /* ---------------------------------------------------------------
-   10. 汉字闯关
+   11. 汉字闯关
 ------------------------------------------------------------------*/
-function renderLevelGame(){
-  const totalLevels = Math.min(15, Math.max(6, bank.length));
-  let level = 0, lives = 3, score = 0, combo = 0;
+function buildLevelQuestion(){
+  const target = bank[Math.floor(Math.random()*bank.length)];
+  const types = ["char2py","py2char","meaning2char"];
+  const type = types[Math.floor(Math.random()*types.length)];
+  const others = sample(bank.filter(c=>c!==target), Math.min(3, bank.length-1));
+  const optChars = shuffle([target, ...others]);
+  return { type, target, optChars, answeredIdx:null };
+}
 
+function startLevelGame(){
+  const totalLevels = Math.min(15, Math.max(6, bank.length));
+  gameModel = {
+    type:"level",
+    totalLevels, level:0, lives:3, score:0, combo:0,
+    question: buildLevelQuestion(),
+    done:false, failed:false
+  };
+  commit();
+}
+
+function onLevelAnswer(optIdx, btnEl){
+  const m = gameModel;
+  if(!m || m.type!=="level" || m.question.answeredIdx!=null) return;
+  m.question.answeredIdx = optIdx;
+  const chosenChar = m.question.optChars[optIdx];
+  const correct = chosenChar === m.question.target;
+  if(correct){
+    m.combo++; m.score += 10*Math.min(m.combo,5);
+    stampAt(btnEl, "对");
+  } else {
+    m.combo = 0; m.lives--;
+  }
+  commit();
+  const snap = m;
+  const t = setTimeout(()=>{
+    if(gameModel!==snap) return;
+    snap.level++;
+    if(snap.lives<=0){ snap.failed = true; }
+    else if(snap.level>=snap.totalLevels){ snap.done = true; }
+    else { snap.question = buildLevelQuestion(); }
+    commit();
+  }, 650);
+  activeTimers.push(t);
+}
+
+function renderLevelGame(m){
+  const heartsHtml = "❤️".repeat(m.lives) + "🖤".repeat(3-m.lives);
   gameArea.innerHTML = `
     <div class="card">
       <div class="level-topbar">
-        <span class="hearts" id="lvLives"></span>
-        <div class="progressbar"><div class="progressbar-fill" id="lvBar" style="width:0%"></div></div>
-        <span>印章 <span class="score-tag" id="lvScore">0</span></span>
+        <span class="hearts">${heartsHtml}</span>
+        <div class="progressbar"><div class="progressbar-fill" style="width:${Math.round(m.level/m.totalLevels*100)}%"></div></div>
+        <span>印章 <span class="score-tag">${m.score}</span></span>
       </div>
       <div class="level-question" id="lvQuestion"></div>
       <div class="level-options" id="lvOptions"></div>
       <div id="lvDone" style="margin-top:16px;"></div>
     </div>`;
 
-  function renderHearts(){
-    document.getElementById("lvLives").innerHTML = "❤️".repeat(lives) + "🖤".repeat(3-lives);
-  }
-  function nextLevel(){
-    if(lives<=0){ return gameOver(); }
-    if(level >= totalLevels){ return victory(); }
-    document.getElementById("lvBar").style.width = Math.round(level/totalLevels*100)+"%";
-    buildQuestion();
-  }
-  function buildQuestion(){
-    const target = bank[Math.floor(Math.random()*bank.length)];
-    const info = entryOf(target);
-    const types = ["char2py","py2char","meaning2char"];
-    const type = types[Math.floor(Math.random()*types.length)];
-    const others = sample(bank.filter(c=>c!==target), Math.min(3, bank.length-1));
-    let correctLabel, optionEntries;
-
-    const qBox = document.getElementById("lvQuestion");
-    const oBox = document.getElementById("lvOptions");
-    oBox.innerHTML = "";
-
-    if(type === "char2py"){
-      qBox.innerHTML = `<div class="prompt-glyph">${target}</div><div class="hint">选出正确的拼音</div>`;
-      correctLabel = info.py;
-      optionEntries = shuffle([target, ...others]).map(c=>({label:entryOf(c).py, isChar:false, char:c}));
-    } else if(type === "py2char"){
-      qBox.innerHTML = `<div class="prompt-text">${info.py}</div><div class="hint">选出对应的汉字</div>`;
-      correctLabel = target;
-      optionEntries = shuffle([target, ...others]).map(c=>({label:c, isChar:true, char:c}));
-    } else {
-      qBox.innerHTML = `<div class="prompt-text">${info.meaning}</div><div class="hint">选出对应的汉字</div>`;
-      correctLabel = target;
-      optionEntries = shuffle([target, ...others]).map(c=>({label:c, isChar:true, char:c}));
-    }
-
-    optionEntries.forEach(opt=>{
-      const b = document.createElement("button");
-      b.className = "level-opt";
-      b.textContent = opt.label;
-      b.addEventListener("click", ()=>onAnswer(b, opt.char===target));
-      oBox.appendChild(b);
-    });
-  }
-  function onAnswer(btn, isCorrect){
-    document.querySelectorAll(".level-opt").forEach(b=>b.disabled=true);
-    if(isCorrect){
-      btn.classList.add("correct");
-      combo++; score += 10*Math.min(combo,5);
-      stampAt(btn,"对");
-      document.getElementById("lvScore").textContent = score;
-      level++;
-      const t = setTimeout(nextLevel, 550);
-      activeTimers.push(t);
-    } else {
-      btn.classList.add("wrong");
-      btn.classList.add("shake");
-      combo = 0;
-      lives--;
-      renderHearts();
-      level++;
-      const t = setTimeout(nextLevel, 700);
-      activeTimers.push(t);
-    }
-  }
-  function victory(){
-    document.getElementById("lvQuestion").innerHTML="";
-    document.getElementById("lvOptions").innerHTML="";
+  if(m.failed){
     document.getElementById("lvDone").innerHTML = `<div class="result-banner">
-      <h3>闯关成功！</h3><p>共收集 <b>${score}</b> 枚印章</p>
-      <button class="btn" id="lvReplay">再挑战一次</button></div>`;
-    document.getElementById("lvReplay").addEventListener("click", renderLevelGame);
-  }
-  function gameOver(){
-    document.getElementById("lvQuestion").innerHTML="";
-    document.getElementById("lvOptions").innerHTML="";
-    document.getElementById("lvDone").innerHTML = `<div class="result-banner">
-      <h3>挑战结束</h3><p>本次共收集 <b>${score}</b> 枚印章，再试一次吧！</p>
+      <h3>挑战结束</h3><p>本次共收集 <b>${m.score}</b> 枚印章，再试一次吧！</p>
       <button class="btn" id="lvReplay">重新挑战</button></div>`;
-    document.getElementById("lvReplay").addEventListener("click", renderLevelGame);
+    document.getElementById("lvReplay").addEventListener("click", startLevelGame);
+    return;
+  }
+  if(m.done){
+    document.getElementById("lvDone").innerHTML = `<div class="result-banner">
+      <h3>闯关成功！</h3><p>共收集 <b>${m.score}</b> 枚印章</p>
+      <button class="btn" id="lvReplay">再挑战一次</button></div>`;
+    document.getElementById("lvReplay").addEventListener("click", startLevelGame);
+    return;
   }
 
-  renderHearts();
-  nextLevel();
+  const q = m.question;
+  const info = entryOf(q.target);
+  const qBox = document.getElementById("lvQuestion");
+  const oBox = document.getElementById("lvOptions");
+
+  if(q.type === "char2py"){
+    qBox.innerHTML = `<div class="prompt-glyph kai">${q.target}</div><div class="hint">选出正确的拼音</div>`;
+  } else if(q.type === "py2char"){
+    qBox.innerHTML = `<div class="prompt-text">${info.py}</div><div class="hint">选出对应的汉字</div>`;
+  } else {
+    qBox.innerHTML = `<div class="prompt-text">${info.meaning}</div><div class="hint">选出对应的汉字</div>`;
+  }
+
+  q.optChars.forEach((ch,i)=>{
+    const isChar = q.type !== "char2py";
+    const label = isChar ? ch : entryOf(ch).py;
+    const b = document.createElement("button");
+    b.className = "level-opt" + (isChar ? " char-opt" : "");
+    if(q.answeredIdx != null){
+      if(ch===q.target) b.classList.add("correct");
+      else if(i===q.answeredIdx) b.classList.add("wrong");
+    }
+    b.textContent = label;
+    b.disabled = q.answeredIdx != null;
+    b.addEventListener("click", ()=>onLevelAnswer(i, b));
+    oBox.appendChild(b);
+  });
 }
 
 /* ---------------------------------------------------------------
-   11. 极速点字
+   12. 极速点字
 ------------------------------------------------------------------*/
-function renderSpeedGame(){
-  let timeLeft = 60, score = 0, combo = 0, bestCombo = 0;
-  let ended = false;
+function buildSpeedRound(){
+  const gridSize = Math.min(9, Math.max(4, bank.length));
+  const target = bank[Math.floor(Math.random()*bank.length)];
+  const others = sample(bank.filter(c=>c!==target), gridSize-1);
+  return { target, options: shuffle([target, ...others]) };
+}
+
+function startSpeedGame(){
+  gameModel = {
+    type:"speed",
+    startTs: Date.now(),
+    durationMs: 60000,
+    score:0, combo:0, bestCombo:0,
+    round: buildSpeedRound()
+  };
+  commit();
+}
+
+function onSpeedCellClick(ch, btnEl){
+  const m = gameModel;
+  if(!m || m.type!=="speed") return;
+  const remaining = m.durationMs - (Date.now()-m.startTs);
+  if(remaining<=0) return;
+  if(ch === m.round.target){
+    stampAt(btnEl, "+10");
+    m.combo++; m.bestCombo = Math.max(m.bestCombo, m.combo);
+    m.score += 10;
+    m.round = buildSpeedRound();
+    commit();
+  } else {
+    btnEl.classList.add("shake");
+    m.combo = 0;
+  }
+}
+
+function renderSpeedGame(m){
+  const remaining = Math.max(0, m.durationMs - (Date.now()-m.startTs));
+  if(remaining<=0){
+    gameArea.innerHTML = `<div class="card"><div class="result-banner">
+      <h3>时间到！</h3><p>共收集 <b>${m.score}</b> 枚印章，最高连击 ${m.bestCombo} 次</p>
+      <button class="btn" id="spReplay">再玩一次</button></div></div>`;
+    document.getElementById("spReplay").addEventListener("click", startSpeedGame);
+    return;
+  }
 
   gameArea.innerHTML = `
     <div class="card">
       <div class="speed-topbar">
-        <span>⏱ 剩余 <span id="spTime">60</span> 秒</span>
-        <span>印章 <span class="score-tag" id="spScore">0</span></span>
+        <span>⏱ 剩余 <span>${Math.ceil(remaining/1000)}</span> 秒</span>
+        <span>印章 <span class="score-tag">${m.score}</span></span>
       </div>
-      <div class="speed-clue" id="spClue"></div>
+      <div class="speed-clue" id="spClue">找一找：${entryOf(m.round.target).py} · ${entryOf(m.round.target).meaning}</div>
       <div class="speed-grid" id="spGrid"></div>
-      <div id="spDone" style="margin-top:16px;"></div>
     </div>`;
 
-  function round(){
-    if(ended) return;
-    const gridSize = Math.min(9, Math.max(4, bank.length));
-    const target = bank[Math.floor(Math.random()*bank.length)];
-    const info = entryOf(target);
-    const others = sample(bank.filter(c=>c!==target), gridSize-1);
-    const cells = shuffle([target, ...others]);
-
-    document.getElementById("spClue").textContent =
-      Math.random()<0.5 ? `找一找：${info.py}` : `找一找：${info.meaning}`;
-
-    const grid = document.getElementById("spGrid");
-    grid.innerHTML = "";
-    grid.style.gridTemplateColumns = `repeat(${Math.min(3,cells.length)},1fr)`;
-    cells.forEach(ch=>{
-      const cell = document.createElement("button");
-      cell.className = "speed-cell";
-      cell.textContent = ch;
-      cell.addEventListener("click", ()=>{
-        if(ended) return;
-        if(ch===target){
-          cell.classList.add("correct-flash");
-          stampAt(cell,"+10");
-          combo++; bestCombo = Math.max(bestCombo, combo);
-          score += 10;
-          document.getElementById("spScore").textContent = score;
-          round();
-        } else {
-          cell.classList.add("shake");
-          combo = 0;
-          setTimeout(()=>cell.classList.remove("shake"),400);
-        }
-      });
-      grid.appendChild(cell);
-    });
-  }
-
-  const timerId = setInterval(()=>{
-    timeLeft--;
-    const el = document.getElementById("spTime");
-    if(el) el.textContent = timeLeft;
-    if(timeLeft<=0){
-      clearInterval(timerId);
-      ended = true;
-      document.getElementById("spGrid").innerHTML = "";
-      document.getElementById("spClue").textContent = "";
-      document.getElementById("spDone").innerHTML = `<div class="result-banner">
-        <h3>时间到！</h3><p>共收集 <b>${score}</b> 枚印章，最高连击 ${bestCombo} 次</p>
-        <button class="btn" id="spReplay">再玩一次</button></div>`;
-      document.getElementById("spReplay").addEventListener("click", renderSpeedGame);
-    }
-  },1000);
-  activeTimers.push(timerId);
-
-  round();
+  const grid = document.getElementById("spGrid");
+  grid.style.gridTemplateColumns = `repeat(${Math.min(3,m.round.options.length)},1fr)`;
+  m.round.options.forEach(ch=>{
+    const cell = document.createElement("button");
+    cell.className = "speed-cell";
+    cell.textContent = ch;
+    cell.addEventListener("click", ()=>onSpeedCellClick(ch, cell));
+    grid.appendChild(cell);
+  });
 }
 
 /* ---------------------------------------------------------------
-   12. 初始化
+   13. 初始化
 ------------------------------------------------------------------*/
-renderCategoryChips();
-renderBankChips();
+(async function init(){
+  renderCategoryChips();
+  await loadFavorites();
+  renderFavoriteChips();
+  renderBankChips();
+})();
 
 })();
 </script>
