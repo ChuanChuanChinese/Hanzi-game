@@ -340,8 +340,19 @@ footer.foot{text-align:center; color:var(--ink-soft); font-size:.8rem; margin-to
       </select>
       <button class="btn secondary" id="connectBtn" type="button">开始同步</button>
       <button class="btn ghost" id="disconnectBtn" type="button" style="display:none;">断开同步</button>
+      <button class="btn ghost" id="setupToggleBtn" type="button">⚙ 同步服务配置说明</button>
     </div>
-    <p class="hint" id="collabStatus"><span class="dot off"></span>未连接：目前只有本机可见。老师和学生分别打开这个页面、输入<b>同一个房间号</b>并点击「开始同步」，即可实时共享字库和游戏进度（约 1~2 秒延迟）。</p>
+    <p class="hint" id="collabStatus"><span class="dot off"></span>正在检测同步服务…</p>
+    <div id="setupPanel" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);">
+      <p class="hint">
+        这个网页已经脱离 Claude 独立运行，实时同步改用免费的 <b>Firebase Realtime Database</b> 实现（真正的推送更新，不是轮询）。首次使用需要 5 分钟一次性配置：<br>
+        ① 打开 <b>console.firebase.google.com</b>，用 Google 账号免费创建一个项目；<br>
+        ② 左侧菜单进入「Realtime Database」→ 创建数据库 → 选择「测试模式」（方便快速上手，正式使用建议之后再设置安全规则）；<br>
+        ③ 项目设置 → 常规 → 找到「你的应用」→ 添加一个 Web 应用，复制得到的 <code>firebaseConfig</code> 配置对象；<br>
+        ④ 用文本编辑器打开这个 .html 文件，找到 <code>FIREBASE_CONFIG</code>（靠近脚本开头），把里面的占位内容换成你复制的配置，保存后重新打开网页即可。<br>
+        配置一次后，这一份文件里的房间号同步功能对任何人、任何设备都可用，不再依赖 Claude。
+      </p>
+    </div>
   </div>
 
   <nav class="tabs">
@@ -428,6 +439,11 @@ footer.foot{text-align:center; color:var(--ink-soft); font-size:.8rem; margin-to
   }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js" onerror="__loadHwFallback()"></script>
+
+<!-- 实时协同所需：Firebase（免费）。已脱离 Claude 独立运行，配置方法见页面上方"⚙ 同步服务配置说明"。 -->
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+
 <script>
 (function(){
 "use strict";
@@ -523,22 +539,42 @@ function stampAt(elm, text){
 }
 
 /* ---------------------------------------------------------------
-   3. 协同同步层（基于共享存储的轮询，近实时，非严格即时）
+   3. 协同同步层 —— 已脱离 Claude，改用 Firebase Realtime Database
+   （真正的推送更新，不是轮询，延迟通常在几百毫秒内）
+
+   使用前请完成一次性配置：
+   1) 打开 console.firebase.google.com，免费创建一个项目
+   2) 开启 "Realtime Database"（测试模式即可）
+   3) 项目设置 → 常规 → 你的应用 → 复制 firebaseConfig
+   4) 把下面 FIREBASE_CONFIG 的占位内容换成你复制的配置
 ------------------------------------------------------------------*/
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBnCgNfi2nB-LjcyMcUWEprJ2b4ienfJhI",
+  authDomain: "chuanchuanhanzi.firebaseapp.com",
+  databaseURL: "https://chuanchuanhanzi-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "chuanchuanhanzi"
+};
+const firebaseConfigured = FIREBASE_CONFIG.apiKey !== "REPLACE_ME";
+
+let db = null;
+if(firebaseConfigured && typeof firebase !== "undefined"){
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database();
+  }catch(e){ db = null; }
+}
+
 const collab = {
   connected:false,
   room:null,
   role:"老师",
   clientId: Math.random().toString(36).slice(2,10),
-  lastAppliedTs:0,
-  pollTimer:null,
-  lastUpdatedBy:""
+  lastPushedTs:0,
+  lastUpdatedBy:"",
+  stateRef:null,
+  presenceRef:null,
+  presenceAllRef:null
 };
-const storageOk = !!(window.storage && window.storage.get && window.storage.set);
-
-function roomStateKey(){ return "zijing_room_" + collab.room + "_state"; }
-function roomPresenceKey(){ return "zijing_room_" + collab.room + "_p_" + collab.clientId; }
-function roomPresencePrefix(){ return "zijing_room_" + collab.room + "_p_"; }
 
 function collectCustomDefs(){
   // 把当前字库里"内置词典没有"的自定义字的释义一起打包，
@@ -550,8 +586,8 @@ function collectCustomDefs(){
   return defs;
 }
 
-async function broadcast(){
-  if(!collab.connected) return;
+function broadcast(){
+  if(!collab.connected || !collab.stateRef) return;
   const snapshot = {
     ts: Date.now(),
     updatedBy: collab.role,
@@ -560,10 +596,8 @@ async function broadcast(){
     currentGame: currentGame,
     gameModel: gameModel
   };
-  try{
-    await window.storage.set(roomStateKey(), JSON.stringify(snapshot), true);
-    collab.lastAppliedTs = snapshot.ts;
-  }catch(e){ /* 网络或存储异常时静默失败，不影响本机继续使用 */ }
+  collab.lastPushedTs = snapshot.ts;
+  collab.stateRef.set(snapshot).catch(()=>{ /* 网络异常时静默失败，不影响本机继续使用 */ });
 }
 
 function syncBank(){ renderBankChips(); broadcast(); }
@@ -589,35 +623,15 @@ function applyRemoteSnapshot(remote){
   }
 }
 
-async function touchPresence(){
-  if(!collab.connected) return;
-  try{ await window.storage.set(roomPresenceKey(), JSON.stringify({role:collab.role, ts:Date.now()}), true); }
-  catch(e){}
-}
-async function countPresence(){
-  try{
-    const listRes = await window.storage.list(roomPresencePrefix(), true);
-    if(!listRes || !listRes.keys || listRes.keys.length===0) return 1;
-    const now = Date.now();
-    let count = 0;
-    for(const k of listRes.keys){
-      try{
-        const r = await window.storage.get(k, true);
-        if(r && r.value){
-          const d = JSON.parse(r.value);
-          if(now - d.ts < 6000) count++;
-        }
-      }catch(e){}
-    }
-    return Math.max(count,1);
-  }catch(e){ return 1; }
-}
-
 function updateCollabStatusText(onlineCount){
   const el = document.getElementById("collabStatus");
   if(!collab.connected){
     el.classList.remove("live");
-    el.innerHTML = '<span class="dot off"></span>未连接：目前只有本机可见。老师和学生分别打开这个页面、输入<b>同一个房间号</b>并点击「开始同步」，即可实时共享字库和游戏进度（约 1~2 秒延迟）。';
+    if(!firebaseConfigured || !db){
+      el.innerHTML = '<span class="dot off"></span>还没有配置实时同步服务。点击右侧「⚙ 同步服务配置说明」按钮，按步骤免费配置一次即可（约 5 分钟），配置好之前可以正常单机使用所有功能。';
+    } else {
+      el.innerHTML = '<span class="dot off"></span>未连接：目前只有本机可见。老师和学生分别打开这个文件、输入<b>同一个房间号</b>并点击「开始同步」，即可实时共享字库和游戏进度。';
+    }
     return;
   }
   el.classList.add("live");
@@ -625,54 +639,54 @@ function updateCollabStatusText(onlineCount){
   el.innerHTML = `<span class="dot"></span>已连接 · 房间 <b>${collab.room}</b> · 身份：${collab.role} · 在线约 ${onlineCount||1} 人 · ${who}`;
 }
 
-async function pollRoom(){
-  if(!collab.connected) return;
-  touchPresence();
-  try{
-    const res = await window.storage.get(roomStateKey(), true);
-    if(res && res.value){
-      const remote = JSON.parse(res.value);
-      if(remote.ts !== collab.lastAppliedTs){
-        collab.lastAppliedTs = remote.ts;
-        applyRemoteSnapshot(remote);
-      }
-    }
-  }catch(e){}
-  const n = await countPresence();
-  updateCollabStatusText(n);
-}
-
-async function connectRoom(code, role){
+function connectRoom(code, role){
   collab.room = code;
   collab.role = role;
   collab.connected = true;
   updateCollabStatusText(1);
 
-  let existing = null;
-  try{
-    const res = await window.storage.get(roomStateKey(), true);
-    if(res && res.value) existing = JSON.parse(res.value);
-  }catch(e){ existing = null; }
+  collab.stateRef = db.ref("zijing_rooms/" + code + "/state");
+  collab.presenceRef = db.ref("zijing_rooms/" + code + "/presence/" + collab.clientId);
+  collab.presenceAllRef = db.ref("zijing_rooms/" + code + "/presence");
 
-  if(existing){
-    collab.lastAppliedTs = existing.ts || 0;
-    applyRemoteSnapshot(existing);
-  } else {
-    await broadcast(); // 房间是新的，把本机当前状态作为初始基线
-  }
-  await touchPresence();
-  collab.pollTimer = setInterval(pollRoom, 1200);
+  collab.stateRef.once("value").then(snap=>{
+    const existing = snap.val();
+    if(existing){
+      collab.lastPushedTs = existing.ts || 0;
+      applyRemoteSnapshot(existing);
+    } else {
+      broadcast(); // 房间是新的，把本机当前状态作为初始基线
+    }
+    collab.stateRef.on("value", snap2=>{
+      const remote = snap2.val();
+      if(remote && remote.ts !== collab.lastPushedTs){
+        collab.lastPushedTs = remote.ts;
+        applyRemoteSnapshot(remote);
+      }
+    });
+  });
+
+  collab.presenceRef.set({role, ts:Date.now()});
+  collab.presenceRef.onDisconnect().remove();
+  collab.presenceAllRef.on("value", snap=>{
+    const val = snap.val() || {};
+    updateCollabStatusText(Object.keys(val).length || 1);
+  });
 }
 
 function disconnectRoom(){
   collab.connected = false;
-  if(collab.pollTimer){ clearInterval(collab.pollTimer); collab.pollTimer = null; }
+  if(collab.stateRef) collab.stateRef.off();
+  if(collab.presenceAllRef) collab.presenceAllRef.off();
+  if(collab.presenceRef){ collab.presenceRef.onDisconnect().cancel(); collab.presenceRef.remove(); }
+  collab.stateRef = null; collab.presenceRef = null; collab.presenceAllRef = null;
   updateCollabStatusText(1);
 }
 
-document.getElementById("connectBtn").addEventListener("click", async ()=>{
-  if(!storageOk){
-    document.getElementById("collabStatus").innerHTML = '<span class="dot off"></span>当前环境不支持实时同步（缺少共享存储接口），仅可本机单独使用。';
+document.getElementById("connectBtn").addEventListener("click", ()=>{
+  if(!firebaseConfigured || !db){
+    document.getElementById("setupPanel").style.display = "block";
+    updateCollabStatusText();
     return;
   }
   let code = document.getElementById("roomInput").value.trim().toUpperCase();
@@ -683,8 +697,9 @@ document.getElementById("connectBtn").addEventListener("click", async ()=>{
   const role = document.getElementById("roleSelect").value;
   const btn = document.getElementById("connectBtn");
   btn.disabled = true; btn.textContent = "连接中…";
-  await connectRoom(code, role);
+  connectRoom(code, role);
   btn.style.display = "none";
+  btn.disabled = false; btn.textContent = "开始同步";
   document.getElementById("disconnectBtn").style.display = "inline-flex";
   document.getElementById("roomInput").disabled = true;
   document.getElementById("roleSelect").disabled = true;
@@ -697,6 +712,12 @@ document.getElementById("disconnectBtn").addEventListener("click", ()=>{
   document.getElementById("roomInput").disabled = false;
   document.getElementById("roleSelect").disabled = false;
 });
+document.getElementById("setupToggleBtn").addEventListener("click", ()=>{
+  const p = document.getElementById("setupPanel");
+  p.style.display = (p.style.display==="none") ? "block" : "none";
+});
+
+updateCollabStatusText();
 
 /* ---------------------------------------------------------------
    4. Tab 切换
@@ -887,22 +908,21 @@ function renderFavoriteChips(){
   });
 }
 
-async function loadFavorites(){
-  if(!storageOk) return;
+function loadFavorites(){
+  // 本机个人收藏夹，使用浏览器 localStorage 长期保存（不经过 Claude，也不会同步给对方）
   try{
-    const res = await window.storage.get("zi_favorites", false);
-    if(res && res.value){
-      const parsed = JSON.parse(res.value);
+    const raw = localStorage.getItem("zijing_favorites");
+    if(raw){
+      const parsed = JSON.parse(raw);
       customFavorites = parsed || {};
       Object.keys(customFavorites).forEach(ch=>{
         if(!DICT[ch]) DICT[ch] = customFavorites[ch];
       });
     }
-  }catch(e){ /* 收藏夹为空或读取失败时忽略 */ }
+  }catch(e){ /* 隐私模式或读取失败时忽略，不影响其他功能 */ }
 }
-async function persistFavorites(){
-  if(!storageOk) return;
-  try{ await window.storage.set("zi_favorites", JSON.stringify(customFavorites), false); }
+function persistFavorites(){
+  try{ localStorage.setItem("zijing_favorites", JSON.stringify(customFavorites)); }
   catch(e){}
 }
 
@@ -1538,9 +1558,9 @@ function renderSpeedGame(m){
 /* ---------------------------------------------------------------
    13. 初始化
 ------------------------------------------------------------------*/
-(async function init(){
+(function init(){
   renderCategoryChips();
-  await loadFavorites();
+  loadFavorites();
   renderFavoriteChips();
   renderBankChips();
 })();
